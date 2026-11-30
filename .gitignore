@@ -15,6 +15,7 @@ _site
 .DS_Store
 
 *.code-workspace
+/.worktree/
 
 # VS Code "Local History" extension
 .history/
