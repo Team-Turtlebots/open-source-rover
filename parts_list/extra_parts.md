@@ -89,7 +89,7 @@ You will want threadlocker for several screws so that they don't unscrew themsel
 
 ## Header pins and sockets
 
-The DigiKey BOM above doesn't include most of the 0.1" (2.54mm) header pins and sockets that the [PCB build guide](../electrical/pcb/README.md) uses to mount the daughter boards and Roboclaws. The single-row pieces are cut to length from longer strips, so get a header assortment kit with male and female 1x40 strips, for example [this one from Amazon](https://www.amazon.com/dp/B07TB8QXMC). Two 1x40 female strips are enough: cutting a female strip usually costs one position per cut.
+The DigiKey BOM above doesn't include most of the 0.1" (2.54mm) header pins and sockets that the [PCB build guide](../electrical/pcb/README.md) uses to mount the daughter boards and Roboclaws. The single-row pieces are cut to length from longer strips, so get male and female 1x40 strips. Two 1x40 female strips are enough: cutting a female strip usually costs one position per cut.
 
 * Single-row female sockets:
   * U1 (INA260): one 8x1 and one 3x1 (remove the center pin)
@@ -103,7 +103,7 @@ The DigiKey BOM above doesn't include most of the 0.1" (2.54mm) header pins and 
   * PCA9685: two 1x1 if you use pins for the 5V power connection, plus pins for the board itself if it didn't come with them
 * Double-row female sockets:
   * RC1, RC2, RC3 (Roboclaws): one 2x10 each. This is the same part as J21, and A12 in the DigiKey BOM includes them.
-  * **3 X** 2x4 for U2 (PCA9685): [PPTC042LFBN-RC](https://www.digikey.com/en/products/result?keywords=PPTC042LFBN-RC)
+  * U2 (PCA9685): three 2x4 ([PPTC042LFBN-RC](https://www.digikey.com/en/products/result?keywords=PPTC042LFBN-RC))
 
 ## Different wheels
 
