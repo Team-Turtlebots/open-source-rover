@@ -14,6 +14,8 @@ This is Team Turtlebots' fork of [nasa-jpl/open-source-rover](https://github.com
 | [.claude/skills/upstream-pr/SKILL.md](.claude/skills/upstream-pr/SKILL.md) | The workflow for PRs to nasa-jpl: a worktree in `.worktree/` cut from `upstream/master`, origin `master` used only as a reference, one squashed commit pushed to our fork, then a coach review before the PR is created. The same workflow is used in our osr-rover-code fork. |
 | [parts_list/customized_parts.md](parts_list/customized_parts.md) | Our deviations from the official build. Entry 1 covers powering the rover from **Ryobi ONE+ 18V** tool batteries instead of a 4S LiPo: compatibility check, parts, wiring, build steps, Roboclaw and rover-software settings, and a first power-up checklist. Entries 2–5 cover the build workspace: a 24" x 80" silicone workbench mat, MotoFloor garage floor tiles, a solder fume extractor, and a 0–30V bench DC power supply. |
 
+| [expansion/transport_locks/DESIGN.md](expansion/transport_locks/DESIGN.md) | Design for 3D-printed transport locks: thumbscrew brackets that carry the corner assemblies' weight and lock steering, snap-on bogie and differential locks, and printed wheel wells on a baseboard for carrying the rover in a car. |
+
 ## Modified files
 
 | File | Change | Purpose |
