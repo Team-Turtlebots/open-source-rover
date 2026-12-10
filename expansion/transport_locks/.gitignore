@@ -1,0 +1,6 @@
+# Reference photos of our rover, used to design the locks. Kept out of git
+# because of their size. Photos of the fitted parts go in images/.
+/P[0-9]*-*.jpg
+
+# Python bytecode from the CAD scripts
+__pycache__/

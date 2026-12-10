@@ -1,7 +1,7 @@
 # Transport locks and wheel-well tray — design
 
 Date: 2026-12-07
-Status: draft, awaiting approval
+Status: draft CAD for review (2026-12-09)
 
 ## Intent
 
@@ -25,8 +25,9 @@ an unpowered steering servo also strips its gears (see
    path that bypasses the servo and its set screw, and stop the steering from
    turning. They must hold while the rover is lifted and while it rides in a car.
 2. **Bogie locks (×2):** stop each bogie joint from rotating.
-3. **Differential lock (×1):** stop the rockers from rocking relative to the body.
-   Because the differential pivot links both rockers, one lock should be enough.
+3. **Differential lock:** stop the rockers from rocking relative to the body.
+   Because the differential pivot links both rockers, locking the bar is enough.
+   The draft uses a pair of identical clips, one for each direction.
 4. **Wheel-well tray:** six printed wheel wells fixed to a baseboard, so the rover
    sits on its wheels in the car without rolling, steering or rocking.
 5. Everything prints on a **Bambu A1** (256 × 256 × 256 mm build volume) without
@@ -48,7 +49,7 @@ an unpowered steering servo also strips its gears (see
   ([extra_parts.md](../../parts_list/extra_parts.md), shopping list item 35B),
   not the stock 144 × 52 mm. The rover software's `osr_params_mod.yaml` on the Pi
   holds the matching `wheel_radius` override. It is gitignored and wasn't
-  reachable when this was written, so M1–M2 confirm the size.
+  reachable when this was written. M1–M2 (193 × 70 mm) confirm the size.
 - **Rover dimensions** from the software's `osr_params.yaml` (stock build), with
   x pointing forward and the origin on the middle-wheel axle at the rover's
   centreline:
@@ -58,6 +59,19 @@ an unpowered steering servo also strips its gears (see
   - middle wheels at y = ±253 mm (`d4`)
 - The rover is **built**, so every dimension the parts depend on is measured
   on it (see the appendix) and checked against the nominal values here.
+- **Measured on 2026-12-09 (M1–M7, ±5 mm):** the wheel positions differ from the
+  stock values. Wheel centres are worked out from the outside-to-outside tracks
+  minus half the 72 mm tire width:
+  - corner wheels at y ≈ ±194 mm (stock 177, so 17 mm further out each side)
+  - rear wheels at x ≈ −310 mm (M3 − M4, the same as stock)
+  - front wheels at x ≈ +280 mm (M4, stock 274)
+  - middle wheels at y ≈ ±288 mm (stock 253, so 35 mm further out each side)
+
+  Part of the outward shift comes from the wider wheels: on the same hub face, a
+  72 mm wheel's centre sits 10 mm further out than a 52 mm wheel's. The rest
+  probably comes from the hub or adapter stack-up. If `osr_params_mod.yaml`
+  only overrides `wheel_radius`, it's worth checking whether `d1`, `d3` and
+  `d4` should be updated too, because the steering geometry uses them.
 
 ## Anti-goals (failure even if it "works")
 
@@ -124,45 +138,118 @@ board is my recommendation.
 
 ## Design
 
-### Corner lock (×4, front and rear variants, mirrored left/right as needed)
+### What the photos show (P1–P3, 2026-12-09)
 
-- A printed PETG bracket that **spans the gap** between the corner's top part (the
-  1121 low-side U-channel that the ServoBlock hub drives) and the fixed servo
-  mount above it (the front servo bracket, or the rear 1-hole U-channel /
-  ServoBlock body).
-- It attaches to **both** sides with M4 thumbscrews through existing goBILDA grid
-  holes. Each thumbscrew goes through the bracket wall, through the channel and
-  into a **captive M4 nut or heat-set insert** in the bracket's opposite wall, so
-  the bracket straddles the channel and clamps it. No loose nuts, no tools.
-- Load path while lifted: corner channel → thumbscrews (shear) → bracket →
-  thumbscrews → rover structure. The servo spline and set screw carry nothing.
-- The bracket also sets the steering angle at **straight ahead**. Since two screw
-  points on the corner side can't rotate relative to two on the fixed side, the
-  steering is locked.
-- At least **two thumbscrews per side** (four per bracket) so that one loose screw
-  doesn't drop the corner. Size the bracket for the corner's weight with a safety
-  factor of 5 or more for bumps.
-- Hardware: M4 knurled-head thumbscrews (length set by the bracket and channel
-  stack), M4 nuts or M4 heat-set inserts. A purchase list goes in the README.
+- **Side:** in the side views, the front of the rover is on the right of the
+  frame. Using this document's convention, that means the photos are of the
+  rover's **right** side, even though the file names say left. The parts are
+  designed from these photos and mirrored for the other side.
+- **Corners (P1):** the corner's low-side U-channel is turned **90° to the
+  fixed part above it**.
+  - The fixed part (the front servo bracket on the bogie, or the rear 48 mm
+    U-channel on the rocker goRail) has its two side walls facing **sideways**
+    (±y), 48 mm apart.
+  - The corner's low-side U-channel runs **across** the rover. It opens
+    downward, its two flanges face **front and back** (±x), and the goRail leg
+    hangs from it. The corner motor and encoder wires go down through grommets
+    in its top face.
+  - So a bracket can't grip the two parts on the same pair of faces. The corner
+    lock becomes a **square collar** around the steering axis: upper jaws grip
+    the fixed part's side walls, lower jaws grip the channel's flanges, and
+    four corner posts outside both parts join them across the 7 mm gap.
+- **Bogie joint (P2):** black printed plates sandwich the goRails at the joint.
+  The rocker arm comes down from the body sleeve, and the bogie arms go up to
+  the front corner and back to the middle wheel.
+- **Differential (P3):** the differential bar is a long goBILDA pattern beam.
+  It **yaws** about a vertical pivot at its centre, on a hub that sits in a
+  semicircular notch in the edge of the white body top plate. Ball-joint
+  turnbuckles at each end connect it to levers on the rocker sleeves. The bar
+  sits just past the top plate's front edge, 17 mm above it (M11).
+
+### Corner lock (×4 corners, two identical halves each)
+
+Draft CAD: [`cad/corner_lock.py`](cad/corner_lock.py), which exports
+`3d_models/corner_lock_half.step` and `corner_lock_fit_check.step`.
+
+- **Shape:** a U-shaped half-collar that sits on one side (front or back) of the
+  steering axis. Its **lower jaw** lies against the corner channel's flange on
+  that side, with **two printed pegs** (Ø3.6, 2.5 mm long) in the flange holes
+  either side of the axis. Two **arms** reach up past the 7 mm gap and lie
+  along the outside of the fixed part's two side walls. Each arm holds an
+  **M4 heat-set insert** with an **M4 × 12 knurled thumbscrew** that goes into a
+  wall hole, 16 mm from the axis and 8 mm above the wall's bottom edge.
+- **Fitting it:** push the corner up, slide the half toward the axis so the
+  pegs drop into the flange holes, then turn in the two thumbscrews. The second
+  half goes on the other side, turned 180°. Removing it is the reverse. No
+  tools.
+- **Load path:** corner channel → pegs (shear) → half → thumbscrews (shear) →
+  fixed mount. The servo spline and set screw carry nothing. Steering is
+  locked because the pegs and the screws are on parts that would otherwise
+  turn relative to each other.
+- **Redundancy:** either half alone carries the corner and locks the steering,
+  so a corner with one loose thumbscrew is still held.
+- **Strength:** a corner weighs 1.3 kg (M9b). With a safety factor of 5 that's
+  64 N, so 32 N per peg if one half carries it all. That's about 3 MPa on a
+  Ø3.6 peg, against roughly 20 MPa for PETG across layers. The thumbscrews see
+  even less.
+- **Nothing goes inside a channel.** The thumbscrew tips stop 0.5 mm short of
+  the inside of the 2.5 mm wall, and the pegs stop inside the flange. The servo
+  block and wiring are untouched.
+- **Clearances, all checked in the fit-check model:**
+  - the arms stop 5.5 mm from the axis and 19.5 mm above the wall's bottom
+    edge, which clears the servo-block screw heads around the hub;
+  - the arms sit 4.5 mm above the corner channel, clear of the bolt heads on
+    its top face;
+  - the jaws sit 0.3 mm off the aluminium.
+- **Front and rear use the same part.** The rear mount (1120-0001-0048) and the
+  front angle bracket (1111-0003-0001) are both 48 mm across their walls, with
+  the hub centred 24 mm above the bottom edge and the same 8 mm grid. Their
+  goBILDA STEP files were checked for this. The fit check models the rear
+  mount. The halves are symmetric, so the left and right sides need no
+  mirrored version.
+- **The gap varies 6–7.5 mm (M8).** The part is drawn for 7 mm. The Ø3.6 pegs in
+  4 mm holes give ±0.2 mm, and pushing the corner up while fitting takes up
+  the hub play. If one corner's gap is clearly different, change `GAP` and
+  print a half for that corner.
+- **Hardware per corner:** 4 × M4 × 12 knurled thumbscrews and 4 × M4 × 8.1
+  heat-set inserts (16 of each for the rover).
+- **Print:** 8 halves, lying on the outer face of the lower jaw. The pegs then
+  point up and the load runs along the layers. PETG, 4 walls, 40 % infill.
 
 ### Bogie lock (×2)
 
-- A tool-free snap-on wedge or fork that bridges the bogie joint. It grips the
-  rocker side and the bogie side of the joint (goRail or flat beam near the
-  control-arm hub) so the joint can't rotate.
-- It carries no weight, only stops rotation, so a snap fit or friction fit is
-  acceptable. It must not depend on gravity to stay on, because it has to hold
-  with the rover held at any angle.
-- The lock should hold the bogie at its **level** position, the angle it sits at
-  on flat ground. That way the rover can still stand on all six wheels or sit in
-  the tray while locked.
+Draft CAD: [`cad/bogie_lock.py`](cad/bogie_lock.py) exports
+`3d_models/bogie_lock.step`.
 
-### Differential lock (×1)
+- A **tapered wedge** that fills the V between two arms at the bogie joint. It's
+  33 mm thick at 60 mm from the pivot (M10) and as deep as the 24 mm goRail.
+- A **25 mm hook-and-loop strap** goes round both arms and over the wedge, in a
+  1.5 mm groove on its top and bottom faces. The strap pulls the arms onto the
+  wedge, so the joint can't close, and the strap itself stops it opening. It's
+  tool-free and doesn't depend on gravity.
+- The wedge holds the bogie at the angle it had when M10 was measured, so the
+  rover can still stand on its wheels or sit in the tray while it's locked.
+- **Open:** which two arms M10 was measured between, and the angle between them.
+  The draft assumes the V between the rocker arm and the bogie arm going up to
+  the front corner, and estimates the angle as 57° from the 33 mm gap. If the
+  wedge only touches at one end, `V_ANGLE` changes.
 
-- A tool-free wedge or clip between the body and the differential pivot bar (or
-  between the bar and one pivot leg) that holds the rockers level.
-- One lock is enough because the differential links both rockers. If testing shows
-  play, add a second one on the other side.
+### Differential lock (×2 identical clips)
+
+Draft CAD: [`cad/diff_lock.py`](cad/diff_lock.py) exports
+`3d_models/diff_lock_clip.step` and `diff_lock_fit_check.step`.
+
+- The bar yaws rather than tilts (P3), so a wedge in the 17 mm gap under it
+  wouldn't stop it.
+- Each clip **snaps over the 12 × 12 mm U-beam**, 80 mm either side of the pivot.
+  A peg in one of the bar's top holes stops it sliding along the bar. A leg
+  drops past the 17 mm gap (M11) and rests against the **front edge of the body
+  top plate**.
+- When the bar tries to yaw, one end swings toward the plate and that clip's
+  leg stops it. One clip blocks each direction, so the pair locks the rockers.
+  With no hooks under the plate, nothing reaches into the body.
+- **Estimated from photo P3, to check in the CAD review:** the distance from the
+  bar's centre to the plate edge (10 mm) and the plate's thickness (6 mm).
 
 ### Wheel-well tray
 
@@ -174,13 +261,14 @@ appendix (IDs like M3 refer to it).
 
 Sized for the **192 mm × 72 mm Wasteland wheel** (`wheel_radius: 0.096`). The
 software default is 0.075 m for the 144 mm wheel, and our override file on the Pi
-should say 0.096. Confirm with M1–M2.
+should say 0.096. M1–M2 measured 193 × 70 mm. That's within ±5 mm of the spec, so
+the wells use goBILDA's published 192 × 72 mm, which is more precise than a tape.
 
 | Feature | Nominal value | Why |
 | --- | --- | --- |
 | Cradle | Cylindrical, radius 98 mm (tire + 2 mm), axis across the well | The tire settles in without touching the ends first. |
 | Cradle depth | 30 mm below the rim of the well | Gives a 139 mm cradle opening. About ⅓ of the radius is enough to stop rolling, while the wheel still lifts straight out. |
-| Inside width | 76 mm (tire + 2 mm each side) | Close enough that the wheel can't steer more than about 1°. |
+| Inside width | 76 mm (tire + 2 mm each side) | Close enough that the wheel can't steer more than about 1°. M2 measured 70 mm, which is within the error band of the 72 mm spec, so the spec value is kept. |
 | Floor under tire | 3 mm | |
 | Walls | 6 mm | |
 | Well body | about 152 × 88 × 33 mm | |
@@ -197,30 +285,32 @@ should say 0.096. Confirm with M1–M2.
   (4 GPa, i.e. bending across the face grain). That's negligible for the wells.
   Before using it, check that it lies flat (it shouldn't rock more than 3 mm on a
   flat floor) and has no delaminated or water-swollen areas.
-- **Size: 940 × 700 mm**, made with **one cut**: keep the sheet's 37" (940 mm)
-  edge as the length and cut the 48" side down to 700 mm. The length needed is
-  784 mm well-to-well plus margins for the slots and hand-holds. The width is
-  594 mm across the outside of the middle wells plus about 50 mm a side. The
-  offcut is a 940 × 519 mm strip. **Check against the car's cargo space (M14)
-  before cutting.** If it doesn't fit, the width can drop to 650 mm by moving the
-  body-strap slots inboard (see below).
+- **Size: 940 × 760 mm**, made with **one cut**: keep the sheet's 37" (940 mm)
+  edge as the length and cut the 48" side down to 760 mm. The length needed is
+  790 mm well-to-well (M3 = 590 plus one 200 mm well) plus margins for the
+  hand-holds. The width is 664 mm across the outside of the middle wells
+  (2 × 288 + 88) plus about 50 mm a side. The offcut is a 940 × 459 mm strip.
+  **Before cutting, check that a 940 × 760 mm board fits flat in the car, and
+  that the rover standing on it fits under the parcel shelf or through the
+  boot opening.** If it doesn't
+  fit, the width can drop to **700 mm**, which leaves 18 mm of board outside each
+  middle well. It can't go much below that.
 - Round the corners with a 20 mm radius, and seal or paint the board so it
   doesn't shed splinters.
 
 **Well positions** (centre of each well = under the wheel's axle).
 X is measured forward from the board's **rear edge**. Y is measured left (+) or
-right (−) of the board's **centreline**. The wells leave 70 mm of board behind the
-rear wells and 86 mm in front of the front wells, for the hand-holds.
+right (−) of the board's **centreline**. The wells leave 75 mm of board behind the
+rear wells and 75 mm in front of the front wells, for the hand-holds.
 
 | Wells | X (mm) | Y (mm) | Source |
 | --- | --- | --- | --- |
-| Rear corners | 170 | ±177 | `d2` = 310, `d1` = 177 |
-| Middle | 480 | ±253 | `d4` = 253 |
-| Front corners | 754 | ±177 | `d3` = 274, `d1` = 177 |
+| Rear corners | 175 | ±194 | M3 − M4 = 310, M5 = 460 |
+| Middle | 485 | ±288 | M6 = 647 |
+| Front corners | 765 | ±194 | M4 = 280, M5 = 460 |
 
-The software's `d1`–`d4` are from the stock build. With 72 mm wheels the wheel
-centres may sit a few mm further out. **M3–M6 set the real values.** Even with
-measured values, do the final placement by standing the locked rover on the board,
+These come from M3–M6, which are good to about ±5 mm, and that's enough to size
+the board. Still do the final placement by standing the locked rover on the board,
 tracing each tire, then fitting each well over its tracing.
 
 **Well screw holes in the board:** none are pre-drilled. Drive the wood screws
@@ -236,20 +326,27 @@ strap passing through it runs across the board in Y.
 
 | Slots | Count | X (mm) | Y (mm) | What it's for |
 | --- | --- | --- | --- | --- |
-| Body strap, rear | 2 | 325 | ±320 | One strap goes under the board, up through both slots and over the rover. It sits in the gap between the rear and middle wheels (rover x −214 to −96). |
-| Body strap, front | 2 | 617 | ±320 | The same, in the gap between the middle and front wheels (rover x +96 to +178). |
+| Body strap, rear | 2 | 330 | ±320 | One strap goes under the board, up through both slots and over the rover. It sits in the gap between the rear and middle wheels (rover x −214 to −96). |
+| Body strap, front | 2 | 625 | ±320 | The same, in the gap between the middle and front wheels (rover x +96 to +184). |
 | Car tie-down | — | — | — | Use the two hand-holds (below). A strap through each one goes to the car's cargo hooks. They hold the board, not the rover. |
 
 - The body straps press the rover down into its wells. Each strap rises
   **outside** the wheels, crosses over the rocker goRail and then over the body.
-  **M12–M13 confirm the strap path is clear** of wheels, the corner brackets and
-  wiring, and set where it touches.
-- **Strap pads (×4, printed, my call):** small PETG saddles where each strap
-  crosses an edge of the body's top plate, so the strap doesn't cut into the
-  edge or crush anything on top. Their exact shape comes from M12.
-- If the board has to be 650 mm wide, the body-strap slots move to Y = ±300. That
-  is still outside the middle wells (outer edge Y = 297), but only because the
-  front and rear body-strap slots are in the gaps between wheels, not beside them.
+  Check that the strap clears the wheels, the corner brackets and the wiring
+  with the rover in the wells before cutting the slots (see below).
+- **Strap pads (deferred):** small PETG saddles where each strap crosses an edge
+  of the body's top plate, so the strap doesn't cut into the edge or crush
+  anything on top. They aren't in the first print. Add them only if the straps
+  mark the body or press on something on top of it.
+- **Cut the strap slots last.** M12–M13 weren't measured. Instead, place the
+  wells, stand the rover in them, and run a strap around it at each slot
+  position to check that the strap clears the wheels, the corner brackets and
+  the wiring. Move a slot along X within its gap between wheels if needed, then
+  cut it.
+- The slots stay at Y = ±320 whether the board is 760 or 700 mm wide. That is
+  inside the middle wells' outer edge (Y = 332), which is fine because the slots
+  are in the gaps between wheels, not beside them: the middle wells run from
+  X = 385 to 585, clear of both slots.
 
 #### Hand-holds (×2)
 
@@ -263,11 +360,15 @@ strap passing through it runs across the board in Y.
     centre to centre, then cutting the straight sides with a jigsaw.
   - Round over or sand all edges of the hand-holds, top and bottom.
 - **Clearance:** nothing on the rover may sit within 80 mm above a hand-hold,
-  so there's room for fingers. The wells are clear: rear wells start at X = 70,
-  but at Y ≥ 133. Check against the rover's overhang in M7.
+  so there's room for fingers. The wells are clear: rear wells start at X = 75,
+  but at Y ≥ 150, and front wells end at X = 865, before the front hand-hold
+  starts at X = 872. M7 (775 mm) is within error of the tire-to-tire length
+  (590 + 192 = 782 mm), so nothing on the rover sticks out past the tires and
+  over a hand-hold.
 - **Carrying is a two-person job.** One person holds each end. The rover plus
-  board weighs about 20 kg (M15 confirms), spread over 940 mm, which is too
-  awkward for one person. A single person should lift the rover by its body,
+  board weighs about 20 kg, spread over 940 mm, which is too
+  awkward for one person. (The 20 kg is an estimate. M15 wasn't measured.)
+  A single person should lift the rover by its body,
   with the locks on, onto a board already in the car.
 - **Before lifting the board:** all locks on and both body straps tight. The
   straps are what keep the rover in the wells when the board tilts.
@@ -290,9 +391,14 @@ the [mast expansion](../mast/README.md) layout:
 
 - `README.md`: what each part does, print settings (PETG, walls and infill,
   orientation), hardware list, fitting order and how to place the wheel wells.
-- `cad/`: parametric sources (see below), one file per part, with the key
-  dimensions as named parameters at the top.
-- `3d_models/`: exported STL (and STEP) files ready to slice.
+- `cad/`: parametric sources, one file per part, with the key dimensions as
+  named parameters at the top. `build_all.py` rebuilds everything and runs the
+  fit checks. Each check intersects the parts with simplified aluminium parts
+  around them, and fails if any volume is shared.
+- `3d_models/`: exported STEP (for OnShape) and STL (for slicing) files. The
+  `*_fit_check.step` files are assemblies with the surrounding aluminium parts
+  included, for looking at the fit in OnShape. Don't print them.
+- `.gitignore`: keeps the reference photos out of git.
 - `images/`: photos of the fitted parts, taken by us after a test print.
 
 Plus a row in [TTB-README.md](../../TTB-README.md) for the new folder. The
@@ -305,6 +411,22 @@ skill.
 text that lives in git and diffs cleanly, it exports STL and STEP from the
 command line, and it can import goBILDA STEP files to check fit. The user can
 still open the STEP outputs in OnShape or Bambu Studio.
+
+- **OnShape:** every part is exported as **STEP (AP214, millimetres)**, which
+  OnShape imports as editable solid parts (*Insert > Import* or drag the file
+  into a Part Studio). STL is exported as well, for slicing.
+- **Setup** (CadQuery 2.8, tested on Ubuntu 26.04 / Python 3.14). This machine's
+  Python has no `ensurepip`, so the venv is created without pip and the system
+  pip installs into it. The repo's `.venv` is gitignored and is shared with the
+  MkDocs preview.
+  ```sh
+  python3 -m venv --without-pip .venv
+  python3 -m pip --python .venv/bin/python install cadquery
+  ```
+- **Rebuilding**, from the repo root:
+  ```sh
+  cd expansion/transport_locks/cad && ../../../.venv/bin/python build_all.py
+  ```
 
 ## Left to the builder
 
@@ -326,7 +448,8 @@ still open the STEP outputs in OnShape or Bambu Studio.
 
 **Setup:** put the rover on a flat floor, powered off, with all wheels pointing
 straight ahead (corners centred) and the body level. Use calipers for anything
-under 150 mm and a tape measure for the rest. Write values in mm.
+under 150 mm and a tape measure for the rest. Write values in mm. Tape
+measurements are good to about ±5 mm.
 
 **Photos:** for each photo item, put a ruler or the calipers in the shot. Save
 the photos in a folder, for example `~/rover-photos/`, and share the path. Front,
@@ -337,36 +460,40 @@ changes the part.
 
 ### Wheels and footprint (sets the wells and board)
 
-| ID | What to measure | Nominal | What it checks |
-| --- | --- | --- | --- |
-| M1 | Tire outside diameter (one wheel) | 192 | Cradle radius and depth |
-| M2 | Tire width at its widest | 72 | Well inside width |
-| M3 | Wheelbase, left side: front-corner axle centre to rear-corner axle centre | 584 | Front and rear well X |
-| M4 | Left side: middle axle centre to front-corner axle centre | 274 | Middle well X |
-| M5 | Track at the corners: outside of the left front tire to outside of the right front tire | 426 | Corner well Y (`d1` = M5/2 − M2/2) |
-| M6 | Track at the middle wheels: outside to outside | 578 | Middle well Y and board width |
-| M7 | Whole rover, longest point front to back (anything, including the body) | ≈ 780 | Board length |
+| ID | What to measure | Nominal | Measured | What it checks |
+| --- | --- | --- | --- | --- |
+| M1 | Tire outside diameter (one wheel) | 192 | 193 | Cradle radius and depth |
+| M2 | Tire width at its widest | 72 | 70 | Well inside width |
+| M3 | Wheelbase, left side: front-corner axle centre to rear-corner axle centre | 584 | 590 | Front and rear well X |
+| M4 | Left side: middle axle centre to front-corner axle centre | 274 | 280 | Middle well X |
+| M5 | Track at the corners: outside of the left front tire to outside of the right front tire | 426 | 460 | Corner well Y (`d1` = M5/2 − M2/2) |
+| M6 | Track at the middle wheels: outside to outside | 578 | 647 | Middle well Y and board width |
+| M7 | Whole rover, longest point front to back (anything, including the body) | ≈ 780 | 775 | Board length |
 
 ### Corner locks (×2 sets: front corner and rear corner, left side is enough)
 
-| ID | What to measure | What it checks |
-| --- | --- | --- |
-| P1 | **Photos** of the left-front and left-rear corner: one side view, one from behind, one from above, showing the servo, ServoBlock, the hub and the top of the corner's low-side U-channel | Bracket shape and which faces it can grip |
-| M8 | Vertical gap between the top face of the corner's low-side U-channel (the part that turns) and the bottom face of the part it hangs from (the front servo bracket or the rear 1-hole U-channel), for front and rear | Bracket height |
-| M9 | For both of those parts: which grid holes are **empty** (no screw in them) and have **no wire behind them**. Mark them on the photos, or count from a corner of the channel. | Thumbscrew positions |
-| M9a | Width across the outside of each of those two parts, and their wall thickness | Bracket fit and thumbscrew length |
-| M9b | Optional: weight of one corner assembly, e.g. with a luggage scale while the corner is still attached and the rover is lifted on one side. Skip if awkward, and an estimate of 1.2 kg is used. | Bracket strength |
+| ID | What to measure | Measured | What it checks |
+| --- | --- | --- | --- |
+| P1 | **Photos** of the left-front and left-rear corner: one side view, one from behind, one from above, showing the servo, ServoBlock, the hub and the top of the corner's low-side U-channel | Taken (the photos show the right side) | Bracket shape and which faces it can grip |
+| M8 | Vertical gap between the top face of the corner's low-side U-channel (the part that turns) and the bottom face of the part it hangs from (the front servo bracket or the rear 1-hole U-channel), for front and rear | 6–7.5, mostly 7 | Bracket height |
+| M9 | For both of those parts: which grid holes are **empty** (no screw in them) and have **no wire behind them**. Mark them on the photos, or count from a corner of the channel. | Treat every small hole as available. Blocked ones get marked on the CAD drawing. | Thumbscrew positions |
+| M9a | Width across the outside of each of those two parts, and their wall thickness | 48 wide, walls ~3 | Bracket fit and thumbscrew length |
+| M9b | Optional: weight of one corner assembly, e.g. with a luggage scale while the corner is still attached and the rover is lifted on one side. Skip if awkward, and an estimate of 1.2 kg is used. | 1.3 kg | Bracket strength |
 
 ### Bogie and differential locks
 
-| ID | What to measure | What it checks |
-| --- | --- | --- |
-| P2 | **Photo** of the left bogie joint from the side (whole joint visible, including both arms near it) and from above | Wedge shape |
-| M10 | At 60 mm from the bogie pivot centre, the gap between the rocker arm and the bogie arm (the closest faces) | Wedge thickness |
-| P3 | **Photos** of the differential pivot: from above, and from the front at body level, showing the bar, its legs and the body top plate | Lock shape |
-| M11 | Gap between the differential bar and the body top plate, at the bar's centre and at one end | Lock height and whether the rocker is level |
+| ID | What to measure | Measured | What it checks |
+| --- | --- | --- | --- |
+| P2 | **Photo** of the left bogie joint from the side (whole joint visible, including both arms near it) and from above | Taken | Wedge shape |
+| M10 | At 60 mm from the bogie pivot centre, the gap between the rocker arm and the bogie arm (the closest faces) | 33 | Wedge thickness |
+| P3 | **Photos** of the differential pivot: from above, and from the front at body level, showing the bar, its legs and the body top plate | Taken | Lock shape |
+| M11 | Gap between the differential bar and the body top plate, at the bar's centre and at one end | 17 (one value, taken as the same at both points) | Lock height and whether the rocker is level |
 
-### Strap path and car
+### Strap path and car (not measured)
+
+These were dropped as not strictly needed. The strap path is checked with the
+rover standing in the wells before the slots are cut. The car fit is checked
+before the board is cut. The 20 kg carry weight stays an estimate.
 
 | ID | What to measure | What it checks |
 | --- | --- | --- |
