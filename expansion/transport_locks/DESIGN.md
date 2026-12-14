@@ -418,18 +418,39 @@ still open the STEP outputs in OnShape or Bambu Studio.
 - **OnShape:** every part is exported as **STEP (AP214, millimetres)**, which
   OnShape imports as editable solid parts (*Insert > Import* or drag the file
   into a Part Studio). STL is exported as well, for slicing.
-- **Setup** (CadQuery 2.8, tested on Ubuntu 26.04 / Python 3.14). This machine's
-  Python has no `ensurepip`, so the venv is created without pip and the system
-  pip installs into it. The repo's `.venv` is gitignored and is shared with the
-  MkDocs preview.
+- **Setup** (CadQuery 2.8, tested on Ubuntu 26.04 / Python 3.14). The repo has
+  one venv, `.venv` at the root (gitignored), used for both the MkDocs preview
+  and the CAD, and every command runs through `.venv/bin/python`. This
+  machine's Python has no `ensurepip`, so the venv is created without pip and
+  the system pip installs pip into it once. From the repo root:
   ```sh
-  python3 -m venv --without-pip .venv
-  python3 -m pip --python .venv/bin/python install cadquery
+  /usr/bin/python3 -m venv --without-pip .venv
+  /usr/bin/python3 -m pip --python .venv/bin/python install pip
+  .venv/bin/python -m pip install -r requirements.txt
+  .venv/bin/python -m pip install -r expansion/transport_locks/cad/requirements.txt
   ```
+  `cad/requirements.txt` pins `cadquery` and `ocp_vscode` (for the viewer
+  below). It is kept apart from the repo-root `requirements.txt`, which is
+  upstream's and is what ReadTheDocs installs for the docs build. Install it
+  second, as its own command: it upgrades the root file's `pyparsing==3.0.7`,
+  which CadQuery 2.8 can't import with.
 - **Rebuilding**, from the repo root:
   ```sh
   cd expansion/transport_locks/cad && ../../../.venv/bin/python build_all.py
   ```
+- **Viewing in VS Code:** the **OCP CAD Viewer** extension
+  (`bernhard-42.ocp-cad-viewer`) shows the parts in a 3D panel, with the
+  aluminium parts around them. It needs the `ocp_vscode` package, at the same
+  version as the extension, in the `.venv` (installed by the requirements file
+  above; bump the pin there if the extension updates):
+  ```sh
+  code --install-extension bernhard-42.ocp-cad-viewer
+  ```
+  Open the viewer (the OCP CAD Viewer icon in the activity bar, then
+  *Open viewer*), then from `cad/` run
+  `../../../.venv/bin/python view.py corner_lock` (or `wheel_well`, or a path to
+  a `.step` file). `view.py` builds the scene from the CAD sources, so a changed
+  parameter shows up without a rebuild.
 
 ## Left to the builder
 

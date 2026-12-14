@@ -1,0 +1,22 @@
+# Python packages for the transport-lock CAD sources in this folder.
+# Kept apart from the repo-root requirements.txt, which is upstream's and is
+# what ReadTheDocs installs to build the docs site.
+#
+# Both go into the repo's single .venv. Install this file AFTER the root one,
+# as a separate command: the root file pins pyparsing==3.0.7, which this file
+# then upgrades (see below). From the repo root:
+#
+#   .venv/bin/python -m pip install -r requirements.txt
+#   .venv/bin/python -m pip install -r expansion/transport_locks/cad/requirements.txt
+
+# build_all.py, corner_lock.py, wheel_well.py, common.py
+cadquery==2.8.0
+
+# CadQuery 2.8 imports pyparsing.DelimitedList (new in 3.1) but only declares
+# pyparsing>=3.0.0, so the docs' pin of 3.0.7 breaks `import cadquery`.
+# packaging 21.3 (from the docs) accepts any pyparsing>=2.0.2.
+pyparsing>=3.1
+
+# view.py only. Keep this at the same version as the OCP CAD Viewer
+# extension in VS Code (bernhard-42.ocp-cad-viewer).
+ocp_vscode==4.4.0

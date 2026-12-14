@@ -33,10 +33,12 @@ CI (`parse_parts_lists.yaml`) fails a PR if the committed README is out of date,
 The MkDocs site uses the readthedocs theme with `docs_dir: .` (the repo root) and is published on readthedocs.io. Navigation lives in `mkdocs.yml`. To preview it locally:
 
 ```sh
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate   # see the note below if there's no ensurepip
 pip install -r requirements.txt
 mkdocs serve        # http://127.0.0.1:8000/
 ```
+
+The repo has **one** venv, `.venv` at the root. Use it for every Python tool here: the docs, the PCB scripts and the transport-lock CAD. Run commands through `.venv/bin/python` and don't create other venvs. The CAD packages are in `expansion/transport_locks/cad/requirements.txt`, which you install *after* the root `requirements.txt`, as a separate command, because it upgrades the docs' `pyparsing` pin. If the system Python has no `ensurepip` (as on our dev machine), create the venv with `--without-pip`, then run `/usr/bin/python3 -m pip --python .venv/bin/python install pip` once. Inside an activated venv, `python3` is the venv's Python, not the system one.
 
 ## Electrical sources and their generators
 
