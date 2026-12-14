@@ -95,7 +95,8 @@ an unpowered steering servo also strips its gears (see
   dimensions and STEP files: the 8 mm grid hole pattern with 4 mm clearance holes,
   the 1120 U-channel, the 1121 low-side U-channel, the 1118 goRail and the 3202
   ServoBlock. The channel holes are **clearance holes, not threaded**, so a
-  thumbscrew needs a nut on the far side.
+  thumbscrew needs a nut on the far side, or (as the corner lock does) a
+  heat-set insert in the printed part, with the screw tip only engaging the hole.
 - **Wiring runs inside the channels** (goRail, the corner low-side U-channel and
   the bogie channels). Any screw passing through a channel must use holes the
   wiring doesn't run past. Otherwise the lock must clamp from the outside.
@@ -103,7 +104,8 @@ an unpowered steering servo also strips its gears (see
   are mirrored. The front corner servo sits in the front servo bracket on the
   bogie. The rear servo sits in a 1-hole 48 mm U-channel (`1120-0001-0048`) on the
   rocker's long goRail. Expect at least two corner-lock variants, possibly
-  mirrored.
+  mirrored. (In the end one part fits all four corners: see
+  [Corner lock](#corner-lock-4-corners-two-identical-halves-each).)
 - Fork convention: new files go in their own folder so upstream merges stay
   clean, and they are listed in [TTB-README.md](../../TTB-README.md).
 
@@ -270,7 +272,7 @@ to 0.45 kg for six), with the same cradle depth, side clearance and screws.
 | Feature | Nominal value | Why |
 | --- | --- | --- |
 | Cradle | Cylindrical, radius 98 mm (tire + 2 mm), axis across the well | The tire settles in without touching the ends first. |
-| Cradle depth | 30 mm from the rim down to the board | Gives a 139 mm cradle opening. About ⅓ of the radius is enough to stop rolling, while the wheel still lifts straight out. |
+| Cradle depth | 30 mm from the rim down to the board | Gives a 141 mm cradle opening. About ⅓ of the radius is enough to stop rolling, while the wheel still lifts straight out. |
 | Inside width | 76 mm (tire + 2 mm each side) | Close enough that the wheel can't steer more than about 1°. M2 measured 70 mm, which is within the error band of the 72 mm spec, so the spec value is kept. |
 | Floor under tire | none: the tire stands on the board | The floor was the heaviest single feature, because 3 mm prints almost solid, and it carried nothing the board can't. |
 | Open middle | \|x\| < 40 mm, through the cradle | The cradle is under 9 mm high there. The rolling stop comes from the steep part near the rim, which is kept. |
@@ -381,10 +383,12 @@ strap passing through it runs across the board in Y.
 
 ### Remembering to remove them
 
-- Print all lock parts in a **bright colour** (orange or red) and emboss
-  "REMOVE BEFORE DRIVING" on each.
-- Each part gets a lanyard hole, so a tag or ribbon can be added and the kit can
-  be stored on a single cord.
+- Print all lock parts in a **bright colour** (orange or red). Each corner-lock
+  half has "REMOVE" engraved 0.6 mm deep in the top of both arms; the longer
+  "REMOVE BEFORE DRIVING" doesn't fit the 25 mm arm at a legible size.
+- Each corner-lock half has a lanyard hole in the tab below its lower jaw, so a
+  tag or ribbon can be added and the kit can be stored on a single cord. The
+  wheel wells stay screwed to the board, so they don't need one.
 
 ## Deliverables and where they go
 
@@ -394,8 +398,11 @@ the [mast expansion](../mast/README.md) layout:
 - `DESIGN.md`: this document. It is **fork-only** and is left out if the folder
   is ever sent upstream, because it holds our rover's and car's specifics.
 
-- `README.md`: what each part does, print settings (PETG, walls and infill,
-  orientation), hardware list, fitting order and how to place the wheel wells.
+- `README.md`: what each part does and how to review and change the CAD so
+  `3d_models/` stays in sync with the sources. The builder's instructions
+  (print settings, hardware list, fitting order, placing the wheel wells) are
+  still only in this document, and need to move into the README before the
+  folder could go upstream.
 - `cad/`: parametric sources, one file per part, with the key dimensions as
   named parameters at the top. `build_all.py` rebuilds everything and runs the
   fit checks. Each check intersects the parts with simplified aluminium parts
@@ -403,7 +410,7 @@ the [mast expansion](../mast/README.md) layout:
 - `3d_models/`: exported STEP (for OnShape) and STL (for slicing) files. The
   `*_fit_check.step` files are assemblies with the surrounding aluminium parts
   included, for looking at the fit in OnShape. Don't print them.
-- `.gitignore`: keeps the reference photos out of git.
+- `.gitignore`: keeps the reference photos (`reference_photos/`) out of git.
 - `images/`: photos of the fitted parts, taken by us after a test print.
 
 Plus a row in [TTB-README.md](../../TTB-README.md) for the new folder. The
@@ -438,7 +445,7 @@ still open the STEP outputs in OnShape or Bambu Studio.
   which CadQuery 2.8 can't import with.
 - **Rebuilding**, from the repo root:
   ```sh
-  cd expansion/transport_locks/cad && ../../../.venv/bin/python build_all.py
+  .venv/bin/python expansion/transport_locks/cad/build_all.py
   ```
 - **Viewing in VS Code:** the **OCP CAD Viewer** extension
   (`bernhard-42.ocp-cad-viewer`) shows the parts in a 3D panel, with the
@@ -449,10 +456,12 @@ still open the STEP outputs in OnShape or Bambu Studio.
   code --install-extension bernhard-42.ocp-cad-viewer
   ```
   Open the viewer (the OCP CAD Viewer icon in the activity bar, then
-  *Open viewer*), then from `cad/` run
-  `../../../.venv/bin/python view.py corner_lock` (or `wheel_well`, or a path to
-  a `.step` file). `view.py` builds the scene from the CAD sources, so a changed
-  parameter shows up without a rebuild.
+  *Open viewer*), then from the repo root run
+  `.venv/bin/python expansion/transport_locks/cad/view.py corner_lock` (or
+  `wheel_well`, or a path to a `.step` file). `view.py` builds the scene from
+  the CAD sources, so a changed parameter shows up without a rebuild.
+- [README.md](README.md) has the full workflow for reviewing and changing the
+  parts.
 
 ## Left to the builder
 
@@ -461,10 +470,13 @@ still open the STEP outputs in OnShape or Bambu Studio.
   appendix, and use the OSR OnShape model only to understand the shapes in the
   photos. The model has known mirroring errors.
 - Exactly which grid holes each thumbscrew uses. Holes must not have wiring behind
-  them.
-- Whether to use captive nuts or heat-set inserts, depending on space.
+  them. (Draft: the column 16 mm from the axis, first row, on both walls. Move
+  `SCREW_X` if a corner's hole there is blocked.)
+- Whether to use captive nuts or heat-set inserts, depending on space. (Draft:
+  M4 heat-set inserts.)
 - Wall thickness, infill and print orientation, chosen so layer lines are not
-  loaded in tension on the corner brackets.
+  loaded in tension on the corner brackets. (Draft: see the corner lock's
+  *Print* line.)
 - **Test plan:** print one corner lock first, fit it, then lift the rover. Check
   that the corner doesn't sag and that the set screw gap doesn't open. Only then
   print the other three and the rest of the kit.
@@ -477,7 +489,7 @@ under 150 mm and a tape measure for the rest. Write values in mm. Tape
 measurements are good to about ±5 mm.
 
 **Photos:** for each photo item, put a ruler or the calipers in the shot. Save
-the photos in a folder, for example `~/rover-photos/`, and share the path. Front,
+the photos in `reference_photos/` in this folder (kept out of git). Front,
 rear, left and right are as seen when standing behind the rover, looking forward.
 
 Each measurement is checked against the design as listed. A big difference

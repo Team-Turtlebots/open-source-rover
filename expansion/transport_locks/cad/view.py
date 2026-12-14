@@ -2,12 +2,15 @@
 
 Needs the OCP CAD Viewer extension (bernhard-42.ocp-cad-viewer) in VS Code and
 the matching ocp_vscode package in the repo's .venv. Open the viewer first: the
-OCP CAD Viewer icon in the activity bar, then "Open viewer". Then, from this
-folder:
+OCP CAD Viewer icon in the activity bar, then "Open viewer". Then, from the
+repo root:
 
-    ../../../.venv/bin/python view.py corner_lock     # lock halves, thumbscrews, aluminium
-    ../../../.venv/bin/python view.py wheel_well      # well with the tire in it
-    ../../../.venv/bin/python view.py ../3d_models/corner_lock_fit_check.step
+    .venv/bin/python expansion/transport_locks/cad/view.py corner_lock   # lock halves, thumbscrews, aluminium
+    .venv/bin/python expansion/transport_locks/cad/view.py wheel_well    # well with the tire in it
+    .venv/bin/python expansion/transport_locks/cad/view.py expansion/transport_locks/3d_models/corner_lock_fit_check.step
+
+(Calling the venv's Python by a path with `..` in it makes Python 3.14 print
+sys.prefix warnings.)
 
 The scenes are built from the CAD sources, so a changed parameter shows up
 without running build_all.py first.

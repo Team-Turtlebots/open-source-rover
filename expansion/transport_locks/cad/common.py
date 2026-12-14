@@ -169,8 +169,8 @@ def solid_volume(wp):
 
 
 def interference(a, b):
-    """Volume shared by two parts (0 means they don't collide)."""
-    try:
-        return solid_volume(a.intersect(b))
-    except Exception:
-        return 0.0
+    """Volume shared by two parts (0 means they don't collide).
+
+    A failed boolean raises: it must not be read as "no collision".
+    """
+    return solid_volume(a.intersect(b))
