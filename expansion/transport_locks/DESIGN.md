@@ -255,15 +255,27 @@ software default is 0.075 m for the 144 mm wheel, and our override file on the P
 should say 0.096. M1–M2 measured 193 × 70 mm. That's within ±5 mm of the spec, so
 the wells use goBILDA's published 192 × 72 mm, which is more precise than a tape.
 
+The well is **open underneath** (changed 2026-12-14 to save weight). The tire
+stands on the board, which carries the rover's weight. The well only stops the
+wheel rolling and steering. It's two end chocks, made of the steep part of the
+cradle with full-height side walls, joined by 12 mm high side rails. The middle
+80 mm of the cradle is cut away, because it's under 9 mm high there and takes no
+load. The loads are small: about 25 N down per wheel at rest, now taken by the
+board, and about the same sideways when braking hard, taken by the chocks. That
+cut the estimated print weight from about 120 g to about 75 g per well (0.7 kg
+to 0.45 kg for six), with the same cradle depth, side clearance and screws.
+
 | Feature | Nominal value | Why |
 | --- | --- | --- |
 | Cradle | Cylindrical, radius 98 mm (tire + 2 mm), axis across the well | The tire settles in without touching the ends first. |
-| Cradle depth | 30 mm below the rim of the well | Gives a 139 mm cradle opening. About ⅓ of the radius is enough to stop rolling, while the wheel still lifts straight out. |
+| Cradle depth | 30 mm from the rim down to the board | Gives a 139 mm cradle opening. About ⅓ of the radius is enough to stop rolling, while the wheel still lifts straight out. |
 | Inside width | 76 mm (tire + 2 mm each side) | Close enough that the wheel can't steer more than about 1°. M2 measured 70 mm, which is within the error band of the 72 mm spec, so the spec value is kept. |
-| Floor under tire | 3 mm | |
-| Walls | 6 mm | |
-| Well body | about 152 × 88 × 33 mm | |
-| Screw tabs | one 24 mm tab at each end, 4 mm thick | Gives about 200 × 88 mm overall, which fits the 256 mm A1 bed lying flat. |
+| Floor under tire | none: the tire stands on the board | The floor was the heaviest single feature, because 3 mm prints almost solid, and it carried nothing the board can't. |
+| Open middle | \|x\| < 40 mm, through the cradle | The cradle is under 9 mm high there. The rolling stop comes from the steep part near the rim, which is kept. |
+| Walls | 6 mm, full height (30 mm) on the chocks | The tire's ends meet the walls here if it tries to steer. 6 mm is also the least that takes the 5 mm lead-in chamfer. |
+| Side rails | 6 × 12 mm, joining the chocks | They keep the well one piece, so the chocks stay aligned when it's screwed down. |
+| Well body | about 152 × 88 × 30 mm | |
+| Screw ears | one 24 × 16 mm ear per screw, 4 mm thick | Gives about 200 × 88 mm overall, which fits the 256 mm A1 bed lying flat. |
 | Screws | **4 per well**, at (±88, ±28) mm from the well's centre, countersunk | **#8 × ⅝" (or M4 × 16) flat-head wood screws** for the ⅝" (15.9 mm) board. That gives 12 mm of bite. A ¾" screw would leave its tip under 1 mm from the underside and could split it. |
 | Lead-in | 5 mm chamfer on the cradle's top edges | Makes it easy to drop the rover in. |
 
@@ -305,8 +317,8 @@ the board. Still do the final placement by standing the locked rover on the boar
 tracing each tire, then fitting each well over its tracing.
 
 **Well screw holes in the board:** none are pre-drilled. Drive the wood screws
-straight through the well tabs into the board once the wells are placed. Optional
-pilot holes: 2.5 mm.
+straight through the well's screw ears into the board once the wells are placed.
+Optional pilot holes: 2.5 mm.
 
 #### Tie-down slots
 

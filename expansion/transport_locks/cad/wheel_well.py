@@ -4,6 +4,12 @@ Frame: well centre at the origin, x along the rover's driving direction, y
 across, z up from the board's top face. The wheel sits in a cylindrical
 cradle with its axle above x = 0.
 
+The well is open underneath: the tire stands on the board, which carries the
+rover's weight. The well only has to stop the wheel rolling and steering, so
+it is two end chocks (the steep part of the cradle, full-height side walls)
+joined by low side rails. The middle of the cradle, which is under 9 mm high
+there and takes no load, is cut away.
+
 Sized for the goBILDA Wasteland wheel, 192 x 72 mm (M1-M2 measured 193 x 70).
 Print it flat on its base, 15 % infill.
 """
@@ -18,12 +24,14 @@ CRADLE_R = TIRE_D / 2 + CLEAR_R
 SIDE_CLEAR = 2.0              # each side of the tire
 INNER_W = TIRE_W + 2 * SIDE_CLEAR   # 76
 WALL = 6.0
-FLOOR = 3.0
-DEPTH = 30.0                  # cradle depth below the rim
-BODY_H = FLOOR + DEPTH        # 33
+DEPTH = 30.0                  # cradle depth below the rim; the tire stands on the board
+BODY_H = DEPTH
 BODY_L = 152.0
 BODY_W = INNER_W + 2 * WALL   # 88
-TAB_L = 24.0
+WINDOW_X = 40.0               # open middle: |x| < 40, where the cradle is under 9 mm high
+RAIL_H = 12.0                 # side rails joining the two chocks
+TAB_L = 24.0                  # screw ears, one per screw
+TAB_W = 16.0
 TAB_T = 4.0
 SCREW_X = 88.0
 SCREW_Y = 28.0
@@ -34,14 +42,19 @@ LEAD_IN = 5.0                 # chamfer on the cradle's top edges
 
 def well():
     w = box(-BODY_L / 2, BODY_L / 2, -BODY_W / 2, BODY_W / 2, 0, BODY_H)
-    for s in (1, -1):
-        x0, x1 = sorted((s * BODY_L / 2, s * (BODY_L / 2 + TAB_L)))
-        w = w.union(box(x0, x1, -BODY_W / 2, BODY_W / 2, 0, TAB_T))
-    w = w.cut(cyl(2 * CRADLE_R, INNER_W, (0, -INNER_W / 2, FLOOR + CRADLE_R), "y"))
+    for sx in (1, -1):
+        x0, x1 = sorted((sx * BODY_L / 2, sx * (BODY_L / 2 + TAB_L)))
+        for sy in (1, -1):
+            ear = box(x0, x1, sy * SCREW_Y - TAB_W / 2, sy * SCREW_Y + TAB_W / 2, 0, TAB_T)
+            w = w.union(ear.edges("|Z").fillet(3.0))
+    w = w.cut(cyl(2 * CRADLE_R, INNER_W, (0, -INNER_W / 2, CRADLE_R), "y"))
     # lead-in chamfers on the four top edges of the cradle opening
     sel = cq.selectors.BoxSelector((-BODY_L / 2 + 0.5, -INNER_W / 2 - 0.5, BODY_H - 0.5),
                                    (BODY_L / 2 - 0.5, INNER_W / 2 + 0.5, BODY_H + 0.5))
     w = w.edges(sel).chamfer(LEAD_IN * 0.999)
+    # open middle and low side rails
+    w = w.cut(box(-WINDOW_X, WINDOW_X, -INNER_W / 2, INNER_W / 2, -1, BODY_H + 1))
+    w = w.cut(box(-WINDOW_X, WINDOW_X, -BODY_W / 2 - 1, BODY_W / 2 + 1, RAIL_H, BODY_H + 1))
     for sx in (1, -1):
         for sy in (1, -1):
             x, y = sx * SCREW_X, sy * SCREW_Y
@@ -53,7 +66,7 @@ def well():
 
 
 def tire():
-    return cyl(TIRE_D, TIRE_W, (0, -TIRE_W / 2, FLOOR + CRADLE_R - CLEAR_R + 0.01), "y")
+    return cyl(TIRE_D, TIRE_W, (0, -TIRE_W / 2, CRADLE_R - CLEAR_R + 0.01), "y")
 
 
 def build():
