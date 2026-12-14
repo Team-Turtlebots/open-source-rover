@@ -1,15 +1,15 @@
 # Transport locks and wheel-well tray — design
 
 Date: 2026-12-07
-Status: draft CAD for review (2026-12-09)
+Status: draft CAD for review (2026-12-09). Bogie and differential locks dropped
+(2026-12-14).
 
 ## Intent
 
 When the rover is lifted by hand or carried in a car, its suspension, steering and
 wheels all move freely: two rockers (tied together by the differential pivot), two
 bogie joints, four steering corners and six wheels. We want a set of 3D-printed
-parts that turn it into one rigid piece for transport and come off quickly before
-driving.
+parts that protect it for transport and come off quickly before driving.
 
 The most important job is protecting the four **corner assemblies**. Each corner
 (drive motor, wheel, clamping mount and channels) hangs from the ServoBlock hub
@@ -24,15 +24,11 @@ an unpowered steering servo also strips its gears (see
 1. **Corner locks (×4):** carry the corner assembly's weight through a second load
    path that bypasses the servo and its set screw, and stop the steering from
    turning. They must hold while the rover is lifted and while it rides in a car.
-2. **Bogie locks (×2):** stop each bogie joint from rotating.
-3. **Differential lock:** stop the rockers from rocking relative to the body.
-   Because the differential pivot links both rockers, locking the bar is enough.
-   The draft uses a pair of identical clips, one for each direction.
-4. **Wheel-well tray:** six printed wheel wells fixed to a baseboard, so the rover
+2. **Wheel-well tray:** six printed wheel wells fixed to a baseboard, so the rover
    sits on its wheels in the car without rolling, steering or rocking.
-5. Everything prints on a **Bambu A1** (256 × 256 × 256 mm build volume) without
+3. Everything prints on a **Bambu A1** (256 × 256 × 256 mm build volume) without
    supports where possible.
-6. Fitting or removing the whole lock kit takes no tools.
+4. Fitting or removing the whole lock kit takes no tools.
 
 ## Non-goals
 
@@ -40,6 +36,8 @@ an unpowered steering servo also strips its gears (see
 - A protective case or cover.
 - Changes to the rover's own structure, such as drilled holes or replaced parts.
   The locks attach only to existing features.
+- Locking the bogie joints or the differential (dropped 2026-12-14, see
+  [Bogie and differential: no lock](#bogie-and-differential-no-lock)).
 - Locking the wheel spin. The geared drive motors already resist rotation, and the
   wheel wells hold the wheels when the rover rides in the car.
 
@@ -88,6 +86,11 @@ an unpowered steering servo also strips its gears (see
 - **Printer:** Bambu A1, open frame. **Material: PETG** (my call). It tolerates
   hot cars better than PLA and is tougher, and the A1 prints it well without an
   enclosure. ASA/ABS would be better still but warp on an open-frame printer.
+  **TPU was considered and rejected (2026-12-14).** The corner locks carry load
+  through pegs, heat-set inserts and thumbscrews, which need a stiff material.
+  TPU would flex and creep, more so in a hot car. The wheel wells need a rigid
+  cradle and firm countersinks, and the tires are already rubber. TPU would
+  also print much more slowly and can't be fed from the A1's AMS lite.
 - **goBILDA geometry:** all the attach points are goBILDA parts with published
   dimensions and STEP files: the 8 mm grid hole pattern with 4 mm clearance holes,
   the 1120 U-channel, the 1121 low-side U-channel, the 1118 goRail and the 3202
@@ -110,7 +113,7 @@ an unpowered steering servo also strips its gears (see
 
 | Option | What it is | Trade-offs |
 | --- | --- | --- |
-| **A. Lock kit only** | Clips on the rover's joints | Works while the rover is lifted and in the car, but the rover can still slide or roll in the car. |
+| **A. Lock kit only** | Locks on the rover's joints | Works while the rover is lifted and in the car, but the rover can still slide or roll in the car. |
 | **B. Tray only** | Wheel wells pin every wheel | One printed part type locks suspension and steering, but only while the rover sits in the tray. Lifting it out leaves the corners hanging on their set screws. |
 | **C. Both (chosen)** | Lock kit plus wheel-well tray | The kit protects the rover whenever it's off the ground, and the tray locates it in the car. |
 
@@ -159,12 +162,12 @@ board is my recommendation.
     four corner posts outside both parts join them across the 7 mm gap.
 - **Bogie joint (P2):** black printed plates sandwich the goRails at the joint.
   The rocker arm comes down from the body sleeve, and the bogie arms go up to
-  the front corner and back to the middle wheel.
+  the front corner and back to the middle wheel. Wiring bundles run along both
+  arms and are strapped through the V at the joint.
 - **Differential (P3):** the differential bar is a long goBILDA pattern beam.
   It **yaws** about a vertical pivot at its centre, on a hub that sits in a
   semicircular notch in the edge of the white body top plate. Ball-joint
-  turnbuckles at each end connect it to levers on the rocker sleeves. The bar
-  sits just past the top plate's front edge, 17 mm above it (M11).
+  turnbuckles at each end connect it to levers on the rocker sleeves.
 
 ### Corner lock (×4 corners, two identical halves each)
 
@@ -216,40 +219,28 @@ Draft CAD: [`cad/corner_lock.py`](cad/corner_lock.py), which exports
 - **Print:** 8 halves, lying on the outer face of the lower jaw. The pegs then
   point up and the load runs along the layers. PETG, 4 walls, 40 % infill.
 
-### Bogie lock (×2)
+### Bogie and differential: no lock
 
-Draft CAD: [`cad/bogie_lock.py`](cad/bogie_lock.py) exports
-`3d_models/bogie_lock.step`.
+The 2026-12-09 draft had a strapped wedge for each bogie joint and a pair of
+clips on the differential bar. Both were dropped on 2026-12-14:
 
-- A **tapered wedge** that fills the V between two arms at the bogie joint. It's
-  33 mm thick at 60 mm from the pivot (M10) and as deep as the 24 mm goRail.
-- A **25 mm hook-and-loop strap** goes round both arms and over the wedge, in a
-  1.5 mm groove on its top and bottom faces. The strap pulls the arms onto the
-  wedge, so the joint can't close, and the strap itself stops it opening. It's
-  tool-free and doesn't depend on gravity.
-- The wedge holds the bogie at the angle it had when M10 was measured, so the
-  rover can still stand on its wheels or sit in the tray while it's locked.
-- **Open:** which two arms M10 was measured between, and the angle between them.
-  The draft assumes the V between the rocker arm and the bogie arm going up to
-  the front corner, and estimates the angle as 57° from the 33 mm gap. If the
-  wedge only touches at one end, `V_ANGLE` changes.
-
-### Differential lock (×2 identical clips)
-
-Draft CAD: [`cad/diff_lock.py`](cad/diff_lock.py) exports
-`3d_models/diff_lock_clip.step` and `diff_lock_fit_check.step`.
-
-- The bar yaws rather than tilts (P3), so a wedge in the 17 mm gap under it
-  wouldn't stop it.
-- Each clip **snaps over the 12 × 12 mm U-beam**, 80 mm either side of the pivot.
-  A peg in one of the bar's top holes stops it sliding along the bar. A leg
-  drops past the 17 mm gap (M11) and rests against the **front edge of the body
-  top plate**.
-- When the bar tries to yaw, one end swings toward the plate and that clip's
-  leg stops it. One clip blocks each direction, so the pair locks the rockers.
-  With no hooks under the plate, nothing reaches into the body.
-- **Estimated from photo P3, to check in the CAD review:** the distance from the
-  bar's centre to the plate edge (10 mm) and the plate's thickness (6 mm).
+- **The bogie wedge can't be fitted.** On our rover the wiring runs along both
+  arms at the joint and is strapped through the V (P2), so a wedge or strap
+  there would sit on the wires and press into them. This happens in every
+  direction around the joint.
+- **Neither lock is needed in the car.** With all six wheels in their wells,
+  the rockers, bogies and differential can't move. The body straps keep the
+  wheels in the wells.
+- **Free suspension doesn't harm the rover while it's lifted.** The rockers
+  and bogies hang and swing through the same range they use while driving.
+  The wiring is routed with slack for that range, and driving loads those
+  joints far more than carrying does. The corners are different, because they
+  hang on their set screws and an unpowered servo can be forced. That's why the
+  corner locks stay.
+- **Fallback:** if the swinging makes it hard to lower the rover into the
+  wells, a plain hook-and-loop strap from a bogie arm to the rocker goRail,
+  away from the joint and clear of the wiring, can hold it. Try a test lift
+  before printing anything for this.
 
 ### Wheel-well tray
 
@@ -437,7 +428,6 @@ still open the STEP outputs in OnShape or Bambu Studio.
 - Exactly which grid holes each thumbscrew uses. Holes must not have wiring behind
   them.
 - Whether to use captive nuts or heat-set inserts, depending on space.
-- Exact snap or friction geometry for the bogie and differential locks.
 - Wall thickness, infill and print orientation, chosen so layer lines are not
   loaded in tension on the corner brackets.
 - **Test plan:** print one corner lock first, fit it, then lift the rover. Check
@@ -480,7 +470,10 @@ changes the part.
 | M9a | Width across the outside of each of those two parts, and their wall thickness | 48 wide, walls ~3 | Bracket fit and thumbscrew length |
 | M9b | Optional: weight of one corner assembly, e.g. with a luggage scale while the corner is still attached and the rover is lifted on one side. Skip if awkward, and an estimate of 1.2 kg is used. | 1.3 kg | Bracket strength |
 
-### Bogie and differential locks
+### Bogie and differential (no longer used)
+
+These were measured for the bogie and differential locks, which have been dropped.
+They're kept as a record.
 
 | ID | What to measure | Measured | What it checks |
 | --- | --- | --- | --- |
