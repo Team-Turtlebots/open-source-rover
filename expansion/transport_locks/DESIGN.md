@@ -143,6 +143,8 @@ board is my recommendation.
 
 ### What the photos show (P1–P3, 2026-12-09)
 
+The photos are in `reference_photos/`, which is kept out of git.
+
 - **Side:** in the side views, the front of the rover is on the right of the
   frame. Using this document's convention, that means the photos are of the
   rover's **right** side, even though the file names say left. The parts are
